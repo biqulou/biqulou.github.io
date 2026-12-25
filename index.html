@@ -14,7 +14,7 @@
 html{background:#fff}
 body{margin:0;color:var(--ink);font:400 17px/1.45 Archivo,"Arial Narrow",Arial,sans-serif;overflow-x:clip}
 canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
-#route{height:1640vh;height:1640lvh}
+#route{height:1710vh;height:1710lvh}
 button,a{font:inherit;color:inherit;touch-action:manipulation}
 :focus-visible{outline:3px solid var(--ind);outline-offset:4px;box-shadow:0 0 0 3px #fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -25,6 +25,8 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}
 .cap p{margin:.75em 0 0;font-size:clamp(17px,1.7vw,22px);max-width:25em}
 .cap .k{margin:0 0 .5em;font-weight:300;font-stretch:115%;font-size:clamp(19px,2.2vw,30px)}
 .clair{--c:#fff}
+#cc .oe{margin:.35em 0 0;font-weight:700;font-stretch:88%;font-size:clamp(27px,3.5vw,46px);line-height:1.05}
+#cc .li{margin:.7em 0 0;font-size:clamp(17px,1.7vw,22px);line-height:1.4}#cc .li b{font-size:1.2em;font-weight:700}
 </style>
 </head>
 <body>
@@ -49,11 +51,11 @@ button,a{font:inherit;color:inherit;touch-action:manipulation}
 <section class="cap clair" data-r="4,4.3,5.1,5.4"><h2>Sous la mer.</h2></section>
 <section class="cap clair" data-r="6.1,6.45,7.05,7.3"><h2>Londres.</h2></section>
 <section class="cap clair" data-r="7.65,7.9,8.5,8.7"><p class="k">Dimanche 7 mars</p><h2>À deux.</h2></section>
-<section class="cap" id="cc" data-r="9.1,9.4,9.85,10.1"><p class="k">Au clavecin</p><h2>Jean Rondeau</h2><p><strong>Sisyphus + UNDR</strong><br>Southbank Centre, 7 mars, 19h</p></section>
+<section class="cap" id="cc" data-r="9,9.25,9.9,10.1"><p class="k">Au clavecin</p><h2>Jean Rondeau</h2><p class="oe">Sisyphus + UNDR</p><p class="li"><b>Southbank Centre, Londres</b><br>Purcell Room, dimanche 7 mars, 19h</p></section>
 
 <style>
-@media(min-aspect-ratio:1/1){#cc{left:auto;right:clamp(22px,5vw,80px);width:min(46vw,640px);top:clamp(28px,6vh,80px)}#cc h2{font-size:clamp(40px,min(7.4vw,13vh),104px)}#cc p{margin-top:.5em}}
-@media(max-aspect-ratio:1/1){#cc{top:64px}#cc p:last-child{margin-top:.5em}}
+@media(min-aspect-ratio:1/1){#cc{left:auto;right:clamp(22px,5vw,80px);width:min(46vw,640px);top:clamp(28px,6vh,80px)}#cc h2{font-size:clamp(40px,min(7.4vw,13vh),104px)}}
+@media(max-aspect-ratio:1/1){#cc{top:64px}}
 #fin{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:22px;opacity:0;visibility:hidden;perspective:1500px;padding:56px 16px 16px}
 #bil{position:relative;width:min(90vw,760px);height:min(68vh,430px);padding:0;border:0;background:none;text-align:left;cursor:pointer;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(calc(var(--ry,0deg) + var(--f,0deg)));transition:transform .9s cubic-bezier(.2,.9,.25,1.1)}
 #bil.tilt{transition-duration:.12s}
@@ -103,7 +105,7 @@ $('ill').innerHTML=`<path d="${D.art}"/><path d="${D.fig}"/>`;
 
 let W=1,H=1,u=1,port=false,dpr=1,vh=1,p=0,goal=0,t=0,last=0;
 const M={x:-999,y:-999,t:-99,u:-99,px:0,py:0,mouse:false};
-const PMAX=12.2,ZN=[[0,2.4,1],[2.4,4,2],[4,5.4,1.35],[5.4,7.4,1],[7.4,8.5,1.9],[8.5,12.2,1.05]],ZT=ZN.reduce((a,z)=>a+(z[1]-z[0])*z[2],0);
+const PMAX=12.2,ZN=[[0,2.4,1],[2.4,4,2],[4,5.4,1.35],[5.4,7.4,1],[7.4,8.5,1.9],[8.5,9.2,1.05],[9.2,10,1.9],[10,12.2,1.1]],ZT=ZN.reduce((a,z)=>a+(z[1]-z[0])*z[2],0);
 const f2p=f=>{let q=f*ZT;for(const[a,b,k]of ZN){const l=(b-a)*k;if(q<=l)return a+q/k;q-=l}return PMAX},p2f=v=>{let q=0;for(const[a,b,k]of ZN)q+=cl(v-a,0,b-a)*k;return q/ZT};
 const grain=document.createElement('canvas');grain.width=grain.height=180;{const g=grain.getContext('2d'),d=g.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const v=random()*255;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=26}g.putImageData(d,0,0)}
 let gp;
@@ -489,7 +491,7 @@ function instrument(n,h,a){x.lineCap=x.lineJoin='round';const L=(...q)=>{x.begin
 /* une note, sa porte, et quelqu'un derriere */
 function finale(dt){
  const f=fin();const all=ORC.every(o=>o.on);tutti+=((all?1:0)-tutti)*(1-exp(-dt*.9));
- if(f<=0&&tutti<.01)return;const R=u*(port?.12:.115);
+ if(f<=0&&tutti<.01)return;const R=port?u*.12:min(u*.115,W*.076);
  ORC.forEach((o,i)=>{o.g+=((o.on?1:0)-o.g)*(1-exp(-dt*3.2));if(o.nx&&t>=o.nx[0]){o.pu=max(o.pu,o.nx[1]);o.nx=null}o.pu*=exp(-dt*2.4);const d=rg(p,10+i*.05,10.3+i*.05)*(1-rg(p,11.45+i*.04,11.7+i*.04));o.x=W*(port?o.c:o.a)+sin(t*.5+i*1.7)*u*.008;o.y=H*(port?o.d:o.b)-(1-d)*H*.75+sin(t*.8+i*2.1)*u*.007-o.pu*u*.006*o.g});
  /* l'envol */
  for(const b of oiseaux){const a=(t-b.t)*b.v;if(a<0||a>7)continue;const q=u*.016*b.s,X=b.x*W+b.d*a*u*.09+sin(a*1.3+b.x*9)*u*.02,Y=H*.8-a*H*.15,w=sin(a*9+b.x*20)*q;x.globalAlpha=min(1,a*2)*(1-seg(a,5,7));x.strokeStyle=INK;x.lineWidth=q*.36;x.beginPath();x.moveTo(X-q*2,Y-w);x.quadraticCurveTo(X-q*.7,Y-q*.9,X,Y);x.quadraticCurveTo(X+q*.7,Y-q*.9,X+q*2,Y-w);x.stroke()}x.globalAlpha=1;
