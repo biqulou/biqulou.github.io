@@ -172,6 +172,8 @@ const accord=()=>CH[floor(pas()/6)%8].map(m=>m%12);
 function choeur(i,lo=60){const a=accord().map(c=>lo+((c-lo)%12+12)%12).sort((q,w)=>q-w);i=max(0,Math.round(i));return a[i%3]+12*floor(i/3)}
 /* posees sur la double croche suivante, jamais plus de 0,12 s d'attente */
 const cale=()=>{if(!ac||p<1.7||next<=ac.currentTime)return 0;const g=.1175,d=(next-ac.currentTime)%g;return ac.currentTime+d};
+/* sous le billet, la musique reste un instant puis s'eloigne jusqu'au silence */
+let fondu=1,tFin=0;const chante=(m,v,T)=>{if(fondu>.006)note(m,v*fondu,T)};
 function mesure(){
  if(!on||!ac||document.hidden)return;
  if(next<ac.currentTime)next=ac.currentTime+.05;
@@ -179,13 +181,13 @@ function mesure(){
   const b=floor(beat/6)%8,s=beat%6,c=CH[b],T=next;try{
   if(p>1.7){
    const w=eau();
-   if(s==0)note(BASS[b],mix(.5,.13,w),T);
-   if(p>2.4&&s==3)note(BASS[b]+12,mix(.22,0,w),T);
+   if(s==0)chante(BASS[b],mix(.5,.13,w),T);
+   if(p>2.4&&s==3)chante(BASS[b]+12,mix(.22,0,w),T);
    if(w>.2){if(!s)nappe(BASS[b],c[b%3],T);
     /* quelques notes seulement, et du silence entre elles */
     if([2,16,19,33,41].includes(b*6+s))voix(c[(b+s)%3]+12,.15*w,T+random()*.05,.16,4.2)}
-   if(p>5.6&&s)note(c[[0,1,2,1,2,0][s]],.27,T);
-   if(p>8.9){if(s%2)note(c[(s*7+b)%3]+12,.15,T);
+   if(p>5.6&&s)chante(c[[0,1,2,1,2,0][s]],.27,T);
+   if(p>8.9){if(s%2)chante(c[(s*7+b)%3]+12,.15,T);
     }
    ring(BASS[b],s==0?.5:0)}
   }catch(e){}
@@ -197,7 +199,7 @@ function sched(){
  if(!on||!ac||document.hidden)return;
  if(ac.state!='running'){ac.resume().catch(()=>{});if(++muet>60&&navigator.userActivation?.isActive){muet=0;neuf()}return}
  try{mesure()}catch(e){}
- if(pouls&&++veille%8==0){const d=new Float32Array(256);pouls.getFloatTimeDomainData(d);let m=0;for(const v of d)m=max(m,abs(v));if(p>2&&!(m>1e-7)){if(++muet>9){muet=0;neuf()}}else muet=0}}
+ if(pouls&&++veille%8==0){const d=new Float32Array(256);pouls.getFloatTimeDomainData(d);let m=0;for(const v of d)m=max(m,abs(v));if(p>2&&fondu>.2&&!(m>1e-7)){if(++muet>9){muet=0;neuf()}}else muet=0}}
 function neuf(){const o=ac;ac=null;clearInterval(tic);for(const k in buf)delete buf[k];vu=new Map();next=0;dv=0;try{o.close()}catch(e){}sound(true)}
 let tic;
 async function sound(v){
@@ -560,6 +562,7 @@ let stepN=0;
 function frame(ms){
  requestAnimationFrame(frame);
  const now=ms/1000,dt=min(.05,now-last);last=now;t+=calm?0:dt;if(calm)t+=dt*.0001;if(born<0)born=t;
+ tFin=p>11.2?tFin+dt:0;{const c=pow(1-seg(tFin,7,21),1.6);fondu+=(c-fondu)*(1-exp(-dt*2.5))}
  const idle=t-M.u>1.8,gg=!calm&&idle&&t-ls>3.5&&goal>1.9&&goal<10.35?goal+.05*pow(sin((t-ls-3.5)*.6),2):goal;
  p+=(gg-p)*(calm?1:1-exp(-dt*7));if(abs(gg-p)<.0004)p=gg;luciole(dt,idle);
  {const c=mix(port?.4:.27,1,es(seg(p,7.6,8.42)));if(calm||abs(c-bs)>.72){bs=c;bv=0}else{for(let i=0;i<2;i++){bv+=((c-bs)*7-bv*5.3)*dt/2;bs+=bv*dt/2}}}
